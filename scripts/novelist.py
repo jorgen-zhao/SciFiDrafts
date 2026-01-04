@@ -18,9 +18,10 @@ def generate_story(client, background_text):
     2. Develop interesting characters and setting.
     3. Maintain a consistent tone appropriate for the sub-genre (e.g., Cyberpunk, Space Opera).
     4. Output the result in Markdown format.
+    5. **IMPORTANT: ALL OUTPUT MUST BE IN CHINESE (SIMPLIFIED).**
     
     OUTPUT:
-    Return only the story content in Markdown.
+    Return only the story content in Markdown (in Chinese).
     """
     return call_llm(client, prompt)
 

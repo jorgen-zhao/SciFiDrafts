@@ -22,6 +22,7 @@ def generate_scene_prompts(client, script_text, character_sheets_text):
     2. Incorporate specific character visual details from the Character Sheets (e.g., "Use Character A's design: [description]").
     3. Specify camera angles, lighting, and mood (Cinematic, Wide Shot, adjust to scene context).
     4. Target text-to-image models like Nano Banana Pro / Veo3.1.
+    5. **IMPORTANT: The "Prompt" content itself can be in English (for better image gen model understanding) OR Chinese, but the Notes/Scene headers should be Chinese. If the model accepts English best, keep prompts English. If it understands Chinese, use Chinese. DEFAULT TO CHINESE for general descriptions.**
     
     OUTPUT:
     Return a Markdown list of prompts.

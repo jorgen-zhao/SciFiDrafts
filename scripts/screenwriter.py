@@ -29,9 +29,10 @@ def generate_script(client, story_text):
        **Action:** ...
        **Dialogue:** ...
        **Camera:** ...
+    4. **IMPORTANT: ALL OUTPUT MUST BE IN CHINESE (SIMPLIFIED).**
     
     OUTPUT:
-    Return only the script content in Markdown.
+    Return only the script content in Markdown (in Chinese).
     """
     return call_llm(client, prompt)
 

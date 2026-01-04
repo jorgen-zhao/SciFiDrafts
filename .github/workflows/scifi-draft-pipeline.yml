@@ -83,7 +83,7 @@ jobs:
           gh pr create \
             --title "🚀 Sci-Fi Draft: ${{ github.event.issue.title }}" \
             --body "Auto-generated draft for Issue #${{ github.event.issue.number }}. Contains Story, Script, Character Sheets, and Prompts." \
-            --base master \
+            --base main \
             --head ${{ env.BRANCH_NAME }}
 
       - name: Close Issue

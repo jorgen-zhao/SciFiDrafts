@@ -20,9 +20,10 @@ def generate_character_sheets(client, story_text):
        - Face (Features, expression)
        - Costume (Clothing, accessories, colors)
        - 3 Views (Front, Side, Back - mention this in the prompt to generate a character sheet style image)
+    4. **IMPORTANT: ALL OUTPUT MUST BE IN CHINESE (SIMPLIFIED).**
     
     OUTPUT:
-    Return a Markdown list of characters.
+    Return a Markdown list of characters in Chinese.
     Format:
     ## Character: [Name]
     **Visual Prompt:** [The specific prompt string to generate the image]
