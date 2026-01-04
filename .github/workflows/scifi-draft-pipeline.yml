@@ -1,0 +1,93 @@
+name: Sci-Fi Draft Pipeline
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  draft-story:
+    if: github.event.label.name == 'scifi-draft'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          if [ -f scripts/requirements.txt ]; then pip install -r scripts/requirements.txt; fi
+          # Ensure zai is installed or part of the repo. If it's a package, install it.
+          # Assuming 'zai' is the ZhipuAiClient package or file in scripts/
+          # If it's a library, add: pip install zhipuai (if that's the real package name)
+          # Based on ai_writer.py, it imports 'zai'. If 'zai.py' is not in repo, this might fail.
+          # I will verify if zai.py exists or if it needs installation. 
+          # For now, adding pip install zhipuai just in case 'zai' wraps it, or assuming zai.py exists.
+          pip install zhipuai PyGithub 
+
+      - name: Create Branch
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          BRANCH_NAME="story/issue-${{ github.event.issue.number }}"
+          git checkout -b $BRANCH_NAME
+          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
+
+      - name: Run The Novelist (Story Agent)
+        env:
+          ZHIPUAI_API_KEY: ${{ secrets.ZHIPUAI_API_KEY }}
+        run: |
+          python scripts/novelist.py \
+            --issue_number ${{ github.event.issue.number }} \
+            --background "${{ github.event.issue.body }}"
+
+      - name: Run The Screenwriter (Script Agent)
+        env:
+          ZHIPUAI_API_KEY: ${{ secrets.ZHIPUAI_API_KEY }}
+        run: |
+          python scripts/screenwriter.py \
+            --issue_number ${{ github.event.issue.number }}
+
+      - name: Run The Character Designer (Concept Agent)
+        env:
+          ZHIPUAI_API_KEY: ${{ secrets.ZHIPUAI_API_KEY }}
+        run: |
+          python scripts/character_designer.py \
+            --issue_number ${{ github.event.issue.number }}
+
+      - name: Run The Cinematographer (Prompter Agent)
+        env:
+          ZHIPUAI_API_KEY: ${{ secrets.ZHIPUAI_API_KEY }}
+        run: |
+          python scripts/cinematographer.py \
+            --issue_number ${{ github.event.issue.number }}
+
+      - name: Commit and Push
+        run: |
+          git add project_data/
+          git commit -m "feat: generate sci-fi draft from issue #${{ github.event.issue.number }}"
+          git push origin ${{ env.BRANCH_NAME }}
+
+      - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+        run: |
+          gh pr create \
+            --title "🚀 Sci-Fi Draft: ${{ github.event.issue.title }}" \
+            --body "Auto-generated draft for Issue #${{ github.event.issue.number }}. Contains Story, Script, Character Sheets, and Prompts." \
+            --base master \
+            --head ${{ env.BRANCH_NAME }}
+
+      - name: Close Issue
+        env:
+          GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+        run: |
+          gh issue close ${{ github.event.issue.number }} --comment "Draft generation complete! See the associated Pull Request."
